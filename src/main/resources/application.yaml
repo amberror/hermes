@@ -1,0 +1,33 @@
+app:
+  sql:
+    max-rows: 500
+    max-retry-attempts: 3
+
+spring:
+  application:
+    name: demo
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          options:
+            model: gemini-pro
+    embedding:
+      transformer:
+        onnx:
+          model-uri: classpath:models/bge-base-en-v1.5/model.onnx
+        tokenizer:
+          uri: classpath:models/bge-base-en-v1.5/tokenizer.json
+
+  datasource:
+    url: jdbc:sqlserver://localhost:1433;databaseName=text_to_sql;trustServerCertificate=true;encrypt=true;
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 30000
+      pool-name: HikariCP
+      connection-timeout: 30000

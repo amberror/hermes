@@ -1,0 +1,154 @@
+schemas:
+  - name: dbo
+    summary: The main database schema
+    tables:
+      - name: users
+        summary: Stores user information with username, email, and creation timestamp
+        columns:
+          - name: id
+            type: serial
+            meaning: Unique identifier for each user
+          - name: username
+            type: varchar(50)
+            meaning: User's display name
+          - name: email
+            type: varchar(100)
+            meaning: User's unique email address
+          - name: created_at
+            type: timestamp
+            meaning: Account creation timestamp
+        relationships:
+          - from: id
+            to: test_schema.orders.user_id
+          - from: id
+            to: user_data.user_id
+        roles:
+          - EMPLOYEE
+          - ADMIN
+
+      - name: user_data
+        summary: Stores extended data about users including address, phone, and date of birth
+        columns:
+          - name: id
+            type: serial
+            meaning: Unique identifier for each user_data record
+          - name: user_id
+            type: integer
+            meaning: Foreign key linking to the user
+          - name: address
+            type: text
+            meaning: User address
+          - name: phone
+            type: varchar(20)
+            meaning: User phone number
+          - name: date_of_birth
+            type: date
+            meaning: User date of birth
+          - name: created_at
+            type: timestamp
+            meaning: Record creation timestamp
+        relationships:
+          - from: user_id
+            to: users.id
+        roles:
+          - ADMIN
+
+      - name: products
+        summary: Stores product information including name, price, and creation timestamp
+        columns:
+          - name: id
+            type: serial
+            meaning: Unique identifier for each product
+          - name: name
+            type: varchar(100)
+            meaning: Product name
+          - name: price
+            type: numeric(10,2)
+            meaning: Product price
+          - name: created_at
+            type: timestamp
+            meaning: Product creation timestamp
+        relationships:
+          - from: id
+            to: order_products.product_id
+        roles:
+          - EMPLOYEE
+          - ADMIN
+
+      - name: order_products
+        summary: Connects orders with products including quantity and purchase price
+        columns:
+          - name: order_id
+            type: integer
+            meaning: Foreign key referencing order
+          - name: product_id
+            type: integer
+            meaning: Foreign key referencing product
+          - name: quantity
+            type: integer
+            meaning: Number of products in the order
+          - name: price_at_purchase
+            type: numeric(10,2)
+            meaning: Product price at the time of purchase
+        relationships:
+          - from: order_id
+            to: test_schema.orders.id
+          - from: product_id
+            to: products.id
+        roles:
+          - EMPLOYEE
+          - ADMIN
+
+      - name: promotions
+        summary: Stores promotion codes, discounts, and validity period
+        columns:
+          - name: id
+            type: serial
+            meaning: Unique identifier for each promotion
+          - name: code
+            type: varchar(50)
+            meaning: Unique promotion code
+          - name: discount
+            type: numeric(5,2)
+            meaning: Discount value
+          - name: valid_until
+            type: timestamp
+            meaning: Expiration date of promotion
+        relationships:
+          - from: id
+            to: test_schema.orders.promotion_id
+        roles:
+          - EMPLOYEE
+          - ADMIN
+
+  - name: test_schema
+    summary: another schema
+    tables:
+        - name: orders
+          summary: Stores customer purchases, linked to users and promotions
+          columns:
+            - name: id
+              type: serial
+              meaning: Unique identifier for each order
+            - name: user_id
+              type: integer
+              meaning: User who placed the order
+            - name: amount
+              type: numeric(10,2)
+              meaning: Total order amount
+            - name: created_at
+              type: timestamp
+              meaning: Order creation time
+            - name: promotion_id
+              type: integer
+              meaning: Applied promotion
+          relationships:
+            - from: user_id
+              to: dbo.users.id
+            - from: promotion_id
+              to: dbo.promotions.id
+            - from: id
+              to: dbo.order_products.order_id
+          roles:
+            - EMPLOYEE
+            - ADMIN
